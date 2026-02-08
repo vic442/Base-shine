@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract BaseShine {
+    struct Recognition {
+        address giver;
+        string message;
+        uint256 timestamp;
+    }
+
+    // Mapping of user address to the "Shines" they have received
+    mapping(address => Recognition[]) public shinesReceived;
+
+    event NewShine(address indexed receiver, address indexed giver, string message);
+
+    // Function to "Shine" a light on someone's good work
+    function sendShine(address _receiver, string calldata _message) external {
+        require(_receiver != address(0), "Cannot shine into the void");
+        
+        shinesReceived[_receiver].push(Recognition({
+            giver: msg.sender,
+            message: _message,
+            timestamp: block.timestamp
+        }));
+
+        emit NewShine(_receiver, msg.sender, _message);
+    }
+
+    function getShineCount(address _user) public view returns (uint256) {
+        return shinesReceived[_user].length;
+    }
+}
